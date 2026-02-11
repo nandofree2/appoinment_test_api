@@ -19,6 +19,7 @@ RSpec.configure do |config|
 
   config.before(:each) do
     DatabaseCleaner[:mongoid].start
+    Rack::Attack.cache.store.clear if defined?(Rack::Attack)
   end
 
   config.after(:each) do
