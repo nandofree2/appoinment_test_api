@@ -180,4 +180,19 @@ RSpec.describe "POST /appointments", type: :request do
       expect(response).to have_http_status(:created)
     end
   end
+
+  describe "rate limiting" do
+    before do
+      Rack::Attack.cache.store.clear
+    end
+
+    it "returns 429 Too Many Requests after 100 requests" do
+      101.times do
+        post "/appointments", params: valid_params, as: :json
+      end
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(JSON.parse(response.body)["error"]).to include("Too Many Requests")
+    end
+  end
 end

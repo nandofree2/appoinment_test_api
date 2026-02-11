@@ -42,3 +42,5 @@ end
 
 
 gem "mongoid", "~> 9.0"
+gem "rack-attack"
+gem "dotenv-rails", groups: [ :development, :test ]

@@ -1,24 +1,24 @@
 development:
   clients:
     default:
-      database: rails_mongo_api_development
+      database: <%= ENV.fetch('MONGODB_DATABASE', 'rails_mongo_api_development') %>
       hosts:
-        - localhost:27017
+        - <%= ENV.fetch('MONGODB_HOST', 'localhost') %>:<%= ENV.fetch('MONGODB_PORT', '27017') %>
       options:
-        user: 'freenando'
-        password: '12341234'
+        user: '<%= ENV['MONGODB_USER'] %>'
+        password: '<%= ENV['MONGODB_PASSWORD'] %>'
         auth_source: admin
 
 test:
   clients:
     default:
-      database: rails_mongo_api_test
+      database: <%= ENV.fetch('MONGODB_DATABASE_TEST', 'rails_mongo_api_test') %>
       hosts:
-        - localhost:27017
+        - <%= ENV.fetch('MONGODB_HOST', 'localhost') %>:<%= ENV.fetch('MONGODB_PORT', '27017') %>
       options:
         read:
           mode: :primary
         max_pool_size: 1
-        user: 'freenando'
-        password: '12341234'
+        user: '<%= ENV['MONGODB_USER'] %>'
+        password: '<%= ENV['MONGODB_PASSWORD'] %>'
         auth_source: admin
