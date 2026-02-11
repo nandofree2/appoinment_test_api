@@ -10,11 +10,14 @@ class AppointmentsController < ApplicationController
       end
     end
 
+    return render json: { error: "Forbidden" }, status: :forbidden if current_user.id.to_s != params[:patient_id].to_s
+
     appointment = Appointment.new(appointment_params)
 
     if appointment.save
       render json: { data: appointment_json(appointment) }, status: :created
     else
+      Rails.logger.error "[AppointmentError] Failed to save appointment: #{appointment.errors.full_messages.join(', ')} | Params: #{appointment_params.to_h}"
       render json: { errors: appointment.errors.full_messages }, status: :unprocessable_entity
     end
 
@@ -57,6 +60,7 @@ class AppointmentsController < ApplicationController
       end
     end
 
+    Rails.logger.warn "[AppointmentConflict] Duplicate key error (race condition or overlap): #{error.message} | Params: #{appointment_params.to_h}"
     render json: {
       errors: [ "Conflict: this time slot was just booked by another request. Please try a different time." ]
     }, status: :conflict

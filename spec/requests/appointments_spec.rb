@@ -164,4 +164,20 @@ RSpec.describe "POST /appointments", type: :request do
       expect(body["meta"]["idempotent"]).to be true
     end
   end
+  describe "authorization" do
+    it "returns 403 Forbidden when current_user is not the patient" do
+      headers = { "X-User-Id" => "not-the-patient-id" }
+      post "/appointments", params: valid_params, headers: headers, as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(JSON.parse(response.body)["error"]).to eq("Forbidden")
+    end
+
+    it "allows booking when patient_id matches current_user id" do
+      headers = { "X-User-Id" => patient.id.to_s }
+      post "/appointments", params: valid_params, headers: headers, as: :json
+
+      expect(response).to have_http_status(:created)
+    end
+  end
 end
